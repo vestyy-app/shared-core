@@ -41,7 +41,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: yola-org/shared-workflows/.github/workflows/reusable-release-gate.yml@main
+    uses: vestyy-app/shared-workflows/.github/workflows/reusable-release-gate.yml@main
     with:
       base-branch: main
       require-merged-pr: false
@@ -52,7 +52,7 @@ jobs:
     if: ${{ needs.release-gate.outputs.release == 'true' }}
     permissions:
       contents: write
-    uses: yola-org/shared-workflows/.github/workflows/reusable-version.yml@main
+    uses: vestyy-app/shared-workflows/.github/workflows/reusable-version.yml@main
     with:
       prefix: v
       initial: '0.1.0'
@@ -94,7 +94,7 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
       - name: Create and push release tag
-        uses: yola-org/shared-workflows/.github/actions/version-tag@main
+        uses: vestyy-app/shared-workflows/.github/actions/version-tag@main
         with:
           version: ${{ needs.version.outputs.version }}
           git-tag: ${{ needs.version.outputs.git_tag }}

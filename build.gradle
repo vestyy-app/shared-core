@@ -80,11 +80,11 @@ publishing {
             pom {
                 name = 'Vestio Common'
                 description = project.description
-                url = 'https://github.com/yola-org/vestio-common'
+                url = 'https://github.com/vestyy-app/shared-core'
                 scm {
-                    connection = 'scm:git:git://github.com/yola-org/vestio-common.git'
-                    developerConnection = 'scm:git:ssh://git@github.com/yola-org/vestio-common.git'
-                    url = 'https://github.com/yola-org/vestio-common'
+                    connection = 'scm:git:git://github.com/vestyy-app/shared-core.git'
+                    developerConnection = 'scm:git:ssh://git@github.com/vestyy-app/shared-core.git'
+                    url = 'https://github.com/vestyy-app/shared-core'
                 }
             }
         }
@@ -92,7 +92,7 @@ publishing {
     repositories {
         maven {
             name = 'GitHubPackages'
-            url = uri('https://maven.pkg.github.com/yola-org/vestio-common')
+            url = uri('https://maven.pkg.github.com/vestyy-app/shared-core')
             credentials {
                 username = providers.gradleProperty('gpr.user').orElse(providers.environmentVariable('GITHUB_ACTOR')).getOrNull()
                 password = providers.gradleProperty('gpr.key').orElse(providers.environmentVariable('GITHUB_TOKEN')).getOrNull()

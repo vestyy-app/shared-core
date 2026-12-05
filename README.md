@@ -29,7 +29,7 @@ Run `./gradlew build generatePomFileForMavenJavaPublication`. Tests cover JSON c
 
 Pushes and merges to `main` run verification, calculate the next semantic version, publish JAR/sources/Javadoc to GitHub Packages and create the matching `v*` tag after successful publication. Pull requests run verification only. CI supplies `GITHUB_TOKEN` with package write access. Maven versions are immutable.
 
-Consume from `https://maven.pkg.github.com/yola-org/vestio-common` using `gpr.user` and `gpr.key` in user-level Gradle properties, or `GITHUB_ACTOR` and `GITHUB_TOKEN`. Download tokens need `read:packages` and package access.
+Consume from `https://maven.pkg.github.com/vestyy-app/shared-core` using `gpr.user` and `gpr.key` in user-level Gradle properties, or `GITHUB_ACTOR` and `GITHUB_TOKEN`. Download tokens need `read:packages` and package access.
 
 ## Offer notifications
 
