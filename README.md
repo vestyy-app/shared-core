@@ -2,7 +2,7 @@
 
 Plain Java entities, enums, event envelopes and IAM-signed AppSync publishing shared by Vestio applications. No Spring dependency or repositories are included.
 
-Artifact: `com.vestio:vestio-common:0.9.0`. Java 25.
+Artifact: `com.vestio:vestio-common:1.0.0`. Java 25.
 
 ## Shared model
 
@@ -76,3 +76,28 @@ The frontend displays a refusal badge and a placeholder without requesting listi
 This status is introduced in `0.9.0` (latest preceding published tag: `v0.8.0`).
 Publish common first, then deploy consumers that understand the status before the
 Lambda starts writing it. AWS service and database errors remain retryable.
+
+## Shared API exceptions
+
+Version 1.0.0 exposes framework-independent exceptions in `com.vestio.common.error`:
+`ApiException`, `BadRequestException`, `UnauthorizedException`, `ForbiddenException`,
+`ResourceNotFoundException`, `ResourceAlreadyExistsException`, and `InternalException`.
+They carry a numeric HTTP status, an `ErrorCode`, a message and an optional cause.
+No Spring libraries or exception handlers are included. Each consuming app owns its
+transport handler and response model; domain-specific error codes stay in the app.
+
+Application error enums implement the shared `ErrorCode` interface. Java enum `name()`
+already satisfies its contract:
+
+```java
+enum ShopError implements ErrorCode { ERR_SHOP_NOT_FOUND }
+
+throw new ResourceNotFoundException(ShopError.ERR_SHOP_NOT_FOUND, "Shop not found");
+```
+
+Constructors accepting only a message use `CommonErrorCode` defaults. Custom failures
+can extend `ApiException` or supply their own error code to a typed exception. A Spring
+MVC app can handle `ApiException` in its own `@RestControllerAdvice`, use
+`exception.getStatus()` for the response status and `exception.getErrorCode().name()`
+for the wire error code. Applications should mask internal failure messages in HTTP
+responses and log the exception with its cause.
