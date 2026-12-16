@@ -5,9 +5,9 @@ import java.util.Objects;
 import java.util.UUID;
 
 /** Payload for an OFFER_SENT notification addressed to the listing owner. */
-public record OfferSentPayload(UUID offerId, BigDecimal amount, UUID senderId,
+public record OfferSentNotificationPayload(UUID offerId, BigDecimal amount, UUID senderId,
                                String senderName, String listingTitle) implements NotificationPayload {
-    public OfferSentPayload {
+    public OfferSentNotificationPayload {
         Objects.requireNonNull(offerId, "Offer ID is required");
         Objects.requireNonNull(amount, "Offer amount is required");
         Objects.requireNonNull(senderId, "Sender ID is required");

@@ -2,7 +2,7 @@ package com.vestio.common.event;
 
 import com.vestio.common.entity.Notification;
 import com.vestio.common.entity.enums.NotificationType;
-import com.vestio.common.event.payload.OfferSentPayload;
+import com.vestio.common.event.payload.OfferSentNotificationPayload;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
 import java.math.BigDecimal;
@@ -17,7 +17,7 @@ class OfferSentEventContractTest {
             var expected = mapper.readTree(input);
             var event = mapper.treeToValue(expected, Event.class);
             var notification = mapper.convertValue(event.payload(), Notification.class);
-            var payload = mapper.convertValue(notification.getPayload(), OfferSentPayload.class);
+            var payload = mapper.convertValue(notification.getPayload(), OfferSentNotificationPayload.class);
             assertEquals(NotificationType.OFFER_SENT, notification.getType());
             assertEquals(new BigDecimal("125.5"), payload.amount());
             assertNotEquals(notification.getUserId(), payload.senderId());

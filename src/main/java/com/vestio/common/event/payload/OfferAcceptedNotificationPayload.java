@@ -5,9 +5,9 @@ import java.util.Objects;
 import java.util.UUID;
 
 /** Offer acceptance details shared by the buyer notification and initial chat message. */
-public record OfferAcceptedPayload(UUID offerId, UUID chatId, BigDecimal amount, String currency,
+public record OfferAcceptedNotificationPayload(UUID offerId, UUID chatId, BigDecimal amount, String currency,
                                    String ownerName, String buyerName, String listingTitle) implements NotificationPayload {
-    public OfferAcceptedPayload {
+    public OfferAcceptedNotificationPayload {
         Objects.requireNonNull(offerId, "Offer ID is required");
         Objects.requireNonNull(chatId, "Chat ID is required");
         Objects.requireNonNull(amount, "Offer amount is required");

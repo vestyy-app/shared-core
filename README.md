@@ -33,7 +33,7 @@ Consume from `https://maven.pkg.github.com/vestyy-app/shared-core` using `gpr.us
 
 ## Offer notifications
 
-`NotificationType.OFFER_SENT` serializes as `offer-sent`. `OfferSentPayload`
+`NotificationType.OFFER_SENT` serializes as `offer-sent`. `OfferSentNotificationPayload`
 defines the map keys `offerId`, `amount` (numeric), `senderId`, `senderName` and
 `listingTitle`. The notification recipient is the listing owner; `listingId`
 remains on the notification entity. The outer event type stays `notification`.
@@ -42,7 +42,7 @@ The canonical wire fixture is `contracts/offer-sent-event.json`.
 
 ## Typed notification payloads
 
-Every payload class implements `NotificationPayload`. `OfferSentPayload` and
+Every payload class implements `NotificationPayload`. `OfferSentNotificationPayload` and
 `ListingNotificationPayload` are provided by common. `payload.toMap(objectMapper)`
 uses the application's configured Jackson mapper; payload classes do not maintain
 manual field maps or create their own mappers. Consumer notification services
@@ -57,7 +57,7 @@ All notification and event timestamps use `Instant` and ISO 8601 UTC strings end
 
 ## Offer acceptance
 
-`NotificationType.OFFER_ACCEPTED` serializes as `offer-accepted`. `OfferAcceptedPayload` contains `offerId`, `chatId`, numeric `amount`, `currency`, `ownerName`, `buyerName` and `listingTitle`. The notification is addressed to the buyer; the backend uses the same payload for the initial chat system message.
+`NotificationType.OFFER_ACCEPTED` serializes as `offer-accepted`. `OfferAcceptedNotificationPayload` contains `offerId`, `chatId`, numeric `amount`, `currency`, `ownerName`, `buyerName` and `listingTitle`. The notification is addressed to the buyer; the backend uses the same payload for the initial chat system message.
 
 ## Typed chat events
 
@@ -101,3 +101,11 @@ MVC app can handle `ApiException` in its own `@RestControllerAdvice`, use
 `exception.getStatus()` for the response status and `exception.getErrorCode().name()`
 for the wire error code. Applications should mask internal failure messages in HTTP
 responses and log the exception with its cause.
+
+## Store invitations (2.0.0)
+
+`StoreInvitationCreatedEvent` captures the invitation email delivery snapshot, including a nullable recipient user ID for addresses without accounts. `StoreInvitationNotificationPayload` is the shared typed notification payload for `store-invitation-sent` and `store-invitation-responded`. Roles are `MANAGER` or `EDITOR`; invitation states are only `PENDING`, `ACCEPTED`, and `DECLINED`. These notifications use the existing `notification` envelope and `/notifications/<userId>` channel. Applications own invitations, authorization, and delivery listeners.
+
+### Type naming in 2.0.0
+
+Concrete events use the `Event` suffix (`ChatEvent`, `StoreInvitationCreatedEvent`, `StoreInvitationRespondedEvent`). Notification payloads use `NotificationPayload` (`ListingNotificationPayload`, `OfferSentNotificationPayload`, `OfferAcceptedNotificationPayload`, `StoreInvitationNotificationPayload`). The generic envelope remains `Event<T>` and the persisted entity remains `Notification`. This release changes Java class/import names; JSON event type values, payload fields, channels and database mappings stay compatible. Rebuild consumers against 2.0.0.

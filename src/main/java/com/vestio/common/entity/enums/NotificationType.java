@@ -8,6 +8,8 @@ public enum NotificationType {
     LISTING_REFUSED("listing-refused"),
     LISTING_UPDATED("listing-updated"),
     LISTING_DELETED("listing-deleted"),
+    STORE_INVITATION_SENT("store-invitation-sent"),
+    STORE_INVITATION_RESPONDED("store-invitation-responded"),
     OFFER_SENT("offer-sent"),
     OFFER_ACCEPTED("offer-accepted"),
     // Retained for notifications already stored by older consumers.
