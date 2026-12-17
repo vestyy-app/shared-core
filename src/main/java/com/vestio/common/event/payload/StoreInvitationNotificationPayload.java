@@ -13,7 +13,8 @@ public record StoreInvitationNotificationPayload(UUID invitationId, UUID storeId
         Objects.requireNonNull(storeSlug);
         Objects.requireNonNull(inviterName);
         Objects.requireNonNull(recipientName);
-        if (!"MANAGER".equals(role) && !"EDITOR".equals(role)) throw new IllegalArgumentException("Invalid invitation role");
+        if ("EDITOR".equals(role)) role = "MANAGER"; // Compatibility with pre-migration messages.
+        if (!"MANAGER".equals(role)) throw new IllegalArgumentException("Invalid invitation role");
         if (!"PENDING".equals(status) && !"ACCEPTED".equals(status) && !"DECLINED".equals(status)) throw new IllegalArgumentException("Invalid invitation status");
     }
 }

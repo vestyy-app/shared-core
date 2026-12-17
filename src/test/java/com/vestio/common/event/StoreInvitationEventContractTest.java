@@ -13,6 +13,7 @@ class StoreInvitationEventContractTest {
     @Test void pendingInvitationUsesTheSharedNotificationEnvelope() {
         var mapper = JsonMapper.builder().build();
         var payload = new StoreInvitationNotificationPayload(UUID.randomUUID(), UUID.randomUUID(), "Sage", "sage", "Nora", "Jane", "EDITOR", "PENDING");
+        assertEquals("MANAGER", payload.role()); // Old queued notifications follow the migrated role.
         var notification = Notification.builder().id(UUID.randomUUID()).userId(UUID.randomUUID())
                 .type(NotificationType.STORE_INVITATION_SENT).createdAt(Instant.now()).payload(payload.toMap(mapper)).build();
         var json = mapper.valueToTree(Event.notification(notification, mapper));
@@ -29,7 +30,7 @@ class StoreInvitationEventContractTest {
         assertThrows(IllegalArgumentException.class, () -> new StoreInvitationRespondedEvent(event.inviterId(), event.recipientId(), pending));
     }
 
-    @Test void onlyTheThreeInvitationStatesAndTwoRolesAreAccepted() {
+    @Test void onlyTheThreeInvitationStatesAndManagerInvitationsAreAccepted() {
         for (String status : new String[] {"PENDING", "ACCEPTED", "DECLINED"}) {
             assertDoesNotThrow(() -> new StoreInvitationNotificationPayload(UUID.randomUUID(), UUID.randomUUID(), "Sage", "sage", "Nora", "Jane", "MANAGER", status));
         }
