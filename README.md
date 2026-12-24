@@ -2,12 +2,15 @@
 
 Plain Java entities, enums, event envelopes and IAM-signed AppSync publishing shared by Vestio applications. No Spring dependency or repositories are included.
 
-Artifact: `com.vestio:vestio-common:1.0.0`. Java 25.
+Artifact: `com.vestio:vestio-common`. Java 25. The checked-in default version in
+`gradle.properties` is `2.0.0`; release workflows supply the calculated version.
+The sibling backend currently declares `2.1.0`. Check release/package availability
+before consuming a version; use a Gradle composite build for local coordinated work.
 
 ## Shared model
 
 - `Notification`: persisted entity with `id`, `userId`, `type` (`NotificationType`), JSON `payload`, optional `listingId`, `readAt`, and `createdAt`.
-- `NotificationType`: serializes as `listing-created`, `listing-published`, listing update/delete and offer create/update/delete types. JPA stores enum names.
+- `NotificationType`: includes listing lifecycle events, store invitation events, and `offer-sent`, `offer-accepted`, `offer-refused`; legacy offer create/update/delete values remain readable. JPA stores enum names.
 - `Event<T>`: generic JSON envelope with `id`, `type` (`EventType`), typed `payload`, and `occurredAt`.
 - `ChatEvent`: extends `Event<ChatEvent.Payload>`; its nested static payload record carries the saved message fields.
 - `EventType`: `notification` or `chat`. Notification payloads contain the saved notification; chat events carry the concrete saved-message payload.
@@ -104,8 +107,30 @@ responses and log the exception with its cause.
 
 ## Store invitations (2.0.0)
 
-`StoreInvitationCreatedEvent` captures the invitation email delivery snapshot, including a nullable recipient user ID for addresses without accounts. `StoreInvitationNotificationPayload` is the shared typed notification payload for `store-invitation-sent` and `store-invitation-responded`. Roles are `MANAGER` or `EDITOR`; invitation states are only `PENDING`, `ACCEPTED`, and `DECLINED`. These notifications use the existing `notification` envelope and `/notifications/<userId>` channel. Applications own invitations, authorization, and delivery listeners.
+`StoreInvitationCreatedEvent` captures the invitation email delivery snapshot, including a nullable recipient user ID for addresses without accounts. `StoreInvitationNotificationPayload` is the shared typed notification payload for `store-invitation-sent` and `store-invitation-responded`. The current invitation role is `MANAGER`; legacy `EDITOR` input is normalized to `MANAGER` for compatibility with pre-migration messages. Invitation states are only `PENDING`, `ACCEPTED`, and `DECLINED`. These notifications use the existing `notification` envelope and `/notifications/<userId>` channel. Applications own invitations, authorization, and delivery listeners.
 
 ### Type naming in 2.0.0
 
 Concrete events use the `Event` suffix (`ChatEvent`, `StoreInvitationCreatedEvent`, `StoreInvitationRespondedEvent`). Notification payloads use `NotificationPayload` (`ListingNotificationPayload`, `OfferSentNotificationPayload`, `OfferAcceptedNotificationPayload`, `StoreInvitationNotificationPayload`). The generic envelope remains `Event<T>` and the persisted entity remains `Notification`. This release changes Java class/import names; JSON event type values, payload fields, channels and database mappings stay compatible. Rebuild consumers against 2.0.0.
+
+## Offer refusal
+
+`NotificationType.OFFER_REFUSED` serializes as `offer-refused`.
+`OfferRefusedNotificationPayload` carries `offerId`, positive numeric `amount`,
+three-letter `currency`, `ownerName` (the store name for a store listing) and
+`listingTitle`. It is addressed only to the buyer who sent the offer, with the
+listing ID on the notification. The web action opens Sent offers; refusal does
+not create a chat. Repeat refusals do not duplicate the notification, and a
+publication failure rolls back the refusal so it can be retried.
+
+This is a local contract change. Release common and coordinate the backend/web
+rollout; local checks can use `--include-build ../shared-core`. Checked-in
+consumer versions are unchanged.
+
+## Store-member removal
+
+`NotificationType.STORE_MEMBER_REMOVED` serializes as `store-member-removed`.
+`StoreMemberRemovedNotificationPayload` contains the store UUID and display name.
+It is addressed to the removed user through the existing private notification
+channel and remains readable after access or the store itself is gone. Applications
+own authorization and membership removal; this event grants no access.
