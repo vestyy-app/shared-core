@@ -8,6 +8,7 @@ public enum NotificationType {
     LISTING_REFUSED("listing-refused"),
     LISTING_UPDATED("listing-updated"),
     LISTING_DELETED("listing-deleted"),
+    LISTING_SOLD("listing-sold"),
     STORE_INVITATION_SENT("store-invitation-sent"),
     STORE_INVITATION_RESPONDED("store-invitation-responded"),
     STORE_MEMBER_REMOVED("store-member-removed"),
