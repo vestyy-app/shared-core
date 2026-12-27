@@ -141,8 +141,8 @@ own authorization and membership removal; this event grants no access.
 `ListingSoldNotificationPayload` contains only `listingTitle`; the listing ID stays
 on the notification entity (`listingId`). A non-null title is required. The backend
 emits it once when an `AVAILABLE` listing transitions to `SOLD`, addressed to
-deduplicated recipients with pending/accepted offers or favorites (excluding the
-acting user and listing owner, capped by the application). Relisting emits no
-sold notification and repeats emit none. This is a local contract change: release
+deduplicated recipients with pending/accepted offers only (excluding the acting
+user and listing owner, capped by the application). Relisting emits no sold
+notification and repeats emit none. This is a local contract change: release
 common and coordinate the backend rollout, and use `--include-build ../shared-core`
 for local checks. Checked-in consumer versions are unchanged.
